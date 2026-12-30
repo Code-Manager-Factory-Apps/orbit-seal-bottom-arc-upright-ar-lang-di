@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Mode, Preset } from '../../shared/model';
 import { Lessons } from '../lessons/Lessons';
 import { Studio } from './Studio';
@@ -38,6 +38,17 @@ export function App() {
   const [returnRoute, setReturnRoute] = useState<RoutePath | null>(() => readHistoryState().returnRoute ?? null);
   const restoringRef = useRef<NavState | null>(null);
 
+  // Keep the browser document language in sync with the rendered route before paint.
+  const isArabicPage = route === '/ar' || (route === '/lab' && studioMode === 'ar');
+  useLayoutEffect(() => {
+    document.documentElement.lang = isArabicPage ? 'ar' : 'en';
+    document.documentElement.dir = isArabicPage ? 'rtl' : 'ltr';
+  }, [isArabicPage]);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  }, []);
+
   // Root '/' or unknown paths replace to '/lab' on initial mount.
   useEffect(() => {
     const resolved = normalizeRoute(window.location.pathname);
@@ -57,9 +68,8 @@ export function App() {
       }
       if (state.selectedLesson) {
         const card = document.querySelector<HTMLElement>(`[data-lesson="${CSS.escape(state.selectedLesson)}"]`);
-        const trigger = card?.querySelector<HTMLElement>('button, a');
+        const trigger = card?.querySelector<HTMLElement>('.lesson-actions button');
         if (trigger) {
-          card?.scrollIntoView({ block: 'nearest' });
           trigger.focus({ preventScroll: true });
         }
       }
@@ -137,8 +147,6 @@ export function App() {
       window.history.back();
     }
   }, [returnRoute]);
-
-  const isArabicPage = route === '/ar' || (route === '/lab' && studioMode === 'ar');
 
   return (
     <div className="app-shell" data-route={route} data-selected-lesson={selectedLesson || undefined}>

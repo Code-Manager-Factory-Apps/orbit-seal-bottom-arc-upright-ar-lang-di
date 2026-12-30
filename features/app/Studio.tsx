@@ -37,7 +37,7 @@ const STATUS_MAP = statusLedger as Record<string, StatusEntry>;
 
 const EFFECTS_KEYS = new Set([
   'fx', 'angle', 'radius', 'start', 'bend', 'topRadius', 'bottomRadius',
-  'amplitude', 'wavelength', 'phase', 'perspective', 'cylinderRadius',
+  'pairs', 'amplitude', 'wavelength', 'phase', 'perspective', 'cylinderRadius',
   'cylinderRotation', 'depth', 'depthAngle', 'light', 'offsetX', 'offsetY',
   'opacity', 'duration', 'hold', 'lineGap', 'view', 'scrub',
 ]);
@@ -340,13 +340,12 @@ export function Studio({ preset, onConsumePreset, onModeChange, returnRoute, onB
       if (cleanKey === 'text' && mode === 'mix') {
         id = targetScript === 'ar' ? 'ctl-text-ar' : 'ctl-text-en';
       }
-      const container = document.getElementById(id) ?? document.getElementById(`ctl-${cleanKey}`);
+      const container = document.getElementById(id);
       if (!container) return;
       const focusable = container.matches('textarea, input, select, button, [tabindex]')
         ? container
         : container.querySelector<HTMLElement>('textarea, input, select, button, [tabindex]:not([tabindex="-1"])');
       const target = focusable ?? container;
-      target.scrollIntoView({ block: 'nearest' });
       target.focus({ preventScroll: true });
     };
 
@@ -369,8 +368,9 @@ export function Studio({ preset, onConsumePreset, onModeChange, returnRoute, onB
     if (!p || p.doc.mode !== mode) return;
     pendingPresetRef.current = null;
 
-    const targetScript: 'en' | 'ar' =
-      p.doc.mode === 'ar' || p.focus === 'text-ar' || p.focus === 'ar' ? 'ar' : 'en';
+    const targetScript: 'en' | 'ar' = p.doc.mode === 'ar' || p.focus === 'text-ar' || p.focus === 'ar'
+      ? 'ar'
+      : 'en';
     setScript(targetScript);
 
     const aDoc = structuredClone(p.doc);
