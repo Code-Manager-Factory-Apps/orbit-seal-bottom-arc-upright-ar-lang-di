@@ -96,15 +96,36 @@ export function Lessons({ mode, open }: { mode: Mode; open: (x: Preset) => void 
               <a href={lesson.url} target="_blank" rel="noopener noreferrer">{source}<span aria-hidden="true"> ↗</span></a>
               <button type="button" onClick={() => open(lesson.preset)}>{tryLabel}</button>
             </div>
-            {unavailable && <p className="lesson-unavailable" role="status">{arabic ? 'تعذّر التحقق من فتح هذا المرجع. يبقى التمرين متاحًا.' : 'This source could not be verified as available. The exercise remains usable.'}</p>}
-            {status && <small className="lesson-check">{arabic ? 'فُحص في' : 'Checked'} {status.date}{status.status ? ` · HTTP ${status.status}` : ''}{status.note ? ` · ${status.note}` : ''}</small>}
+            {unavailable && <p className="lesson-unavailable" role="status">{arabic
+              ? (status?.status !== null && status?.status !== undefined
+                ? `أعاد هذا المرجع حالة HTTP ${status.status}. يبقى التمرين متاحًا.`
+                : `تعذّر التحقق من توفر هذا المرجع${status?.note ? ` (${status.note})` : ''}. يبقى التمرين متاحًا.`)
+              : (status?.status !== null && status?.status !== undefined
+                ? `This source returned HTTP ${status.status}. The exercise remains usable.`
+                : `This source could not be verified as available${status?.note ? ` (${status.note})` : ''}. The exercise remains usable.`)}</p>}
+            <small className="lesson-check">{status
+              ? `${arabic ? 'فُحص في' : 'Checked'} ${status.date}${status.status !== null ? ` · HTTP ${status.status}` : ` · ${arabic ? 'غير متحقق' : 'Unverified'}`}${status.note ? ` · ${status.note}` : ''}`
+              : (arabic ? 'غير متحقق · غير مدرج في سجل الروابط' : 'Unverified · not in link ledger')}</small>
           </div>
         </li>;
       })}
     </ol>
     <section className="lesson-strip" aria-labelledby="lesson-fonts-title">
       <div><p className="lesson-kicker">FONT STRIP</p><h2 id="lesson-fonts-title">{arabic ? 'جرّبي هذه العائلات' : 'Try these families'}</h2></div>
-      <div className="lesson-fonts">{fontStrip.map((font) => <a key={font} href={fontLinks[font]} target="_blank" rel="noopener noreferrer" dir={font.includes('Arabic') || ['Amiri', 'Noto Kufi Arabic', 'Noto Naskh Arabic'].includes(font) ? 'rtl' : 'ltr'}>{font}<span>↗</span></a>)}</div>
+      <div className="lesson-fonts">{fontStrip.map((font) => {
+        const fontUrl = fontLinks[font];
+        const fontStatus = ledger[fontUrl];
+        const fontUnavailable = !fontStatus || fontStatus.status === null || fontStatus.status >= 400;
+        const fontDir = font.includes('Arabic') || ['Amiri', 'Noto Kufi Arabic', 'Noto Naskh Arabic'].includes(font) ? 'rtl' : 'ltr';
+        return <div key={font} className={`lesson-font-item${fontUnavailable ? ' is-unavailable' : ''}`}>
+          <a href={fontUrl} target="_blank" rel="noopener noreferrer" dir={fontDir}>{font}<span>↗</span></a>
+          <small className="lesson-font-status" role={fontUnavailable ? 'status' : undefined}>
+            {fontStatus
+              ? `${arabic ? 'فُحص في' : 'Checked'} ${fontStatus.date}${fontStatus.status !== null ? ` · HTTP ${fontStatus.status}` : ` · ${arabic ? 'غير متحقق' : 'Unverified'}`}${fontUnavailable && fontStatus.note ? ` · ${fontStatus.note}` : ''}`
+              : (arabic ? 'غير متحقق · غير مدرج في سجل الروابط' : 'Unverified · not in link ledger')}
+          </small>
+        </div>;
+      })}</div>
     </section>
     <section className="lesson-brief" aria-labelledby="lesson-brief-title">
       <div><p className="lesson-kicker">{arabic ? 'تطبيق عملي' : 'HANDS-ON BRIEF'}</p><h2 id="lesson-brief-title">{mode === 'mix' ? 'One sign, two readings | لوحة واحدة بقراءتين' : mode === 'en' ? 'Poster at two sizes' : 'كيف تتغيّر الميم؟'}</h2></div>
