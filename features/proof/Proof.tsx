@@ -14,6 +14,10 @@ function shapeLines(run: Run, script: 'en' | 'ar', stacked: boolean) {
   return Promise.all(lines.map(text => shape({ ...run, text }, script)));
 }
 
+function sealRadius(p: Doc['p']) {
+  return Math.max(p.topRadius, p.bottomRadius, p.radius) + 55;
+}
+
 function specimen(script: 'en' | 'ar', lines: Lines, doc: Doc, highlight?: string) {
   const run = doc[script], p = doc.p;
   const seal = doc.fx === 'seal';
@@ -28,7 +32,7 @@ function specimen(script: 'en' | 'ar', lines: Lines, doc: Doc, highlight?: strin
   const gap = height * (stacked ? p.lineGap : 1);
   const box = side ? 210 : rotated ? 300 : 416;
   const width = Math.max(...lines.map(line => line.width), 1) * run.width / 100;
-  const fit = seal ? Math.min(1, 168 / (Math.max(p.topRadius, p.bottomRadius, p.radius) + 55)) : Math.min(1, box / width, (mixed && !side ? 140 : 310) / (gap * (lines.length - 1) + height));
+  const fit = seal ? Math.min(1, 168 / sealRadius(p)) : Math.min(1, box / width, (mixed && !side ? 140 : 310) / (gap * (lines.length - 1) + height));
   const cx = 240 + (side ? sign * 114 : 0);
   const cy = 180 + (mixed && !side ? sign * (height * .68 + gap * (lines.length - 1) / 2) * fit : 0);
   const alignment = (doc.align === 'center' ? 0 : doc.align === 'start' ? -1 : 1) * (script === 'ar' ? -1 : 1);
@@ -125,7 +129,7 @@ export function Proof({ d, t = 0, guides = [], highlight }: Props) {
         })}
       </g>}
       {resolved.inline && <text className="proof-inline" x="240" y="328" textAnchor="middle"><tspan>{resolved.inline.replace(/B-12/g, '\u2066B-12\u2069')}</tspan></text>}
-      {resolved.fx === 'seal' && <circle className="proof-ring" fill="none" stroke={resolved.ink} cx="240" cy="180" r={(resolved.p.radius + 55) * Math.min(1, 168 / (Math.max(resolved.p.topRadius, resolved.p.bottomRadius, resolved.p.radius) + 55))} />}
+      {resolved.fx === 'seal' && <circle className="proof-ring" fill="none" stroke={resolved.ink} cx="240" cy="180" r={Math.min(168, sealRadius(resolved.p))} />}
       {resolved.fx === 'extrusion' && <path fill="none" stroke="#e4fc67" className="proof-light" d="M60 45h22" transform={`rotate(${resolved.p.light} 60 45)`} />}
       {resolved.fx === 'cylinder' && <path fill="none" stroke="#283dd5" className="proof-silhouette" d="M240 65A115 115 0 0 1 240 295" />}
       {!ready && <text className="proof-status" x="240" y="180" textAnchor="middle">Shaping…</text>}

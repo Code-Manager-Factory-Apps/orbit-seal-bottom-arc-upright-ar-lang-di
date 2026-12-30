@@ -1087,7 +1087,7 @@ export function Edit({ d, set, script, setScript }: EditProps) {
       </div>
 
       {/* OpenType Features */}
-      <div className="field ctl-block" id="ctl-features">
+      <div className="field ctl-block" id="ctl-features" aria-busy={supportedTags === null}>
         <div className="ctl-head">
           <span className="ctl-label">{t.features}</span>
           <button
@@ -1192,7 +1192,7 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
           </button>
         </div>
 
-        <div className="fx-grid" role="listbox" aria-label={t.treatments}>
+        <div className="fx-grid" role="group" aria-label={t.treatments}>
           {FX_META.map((item) => {
             const active = d.fx === item.id;
             return (

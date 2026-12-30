@@ -60,7 +60,14 @@ function baselinePoint(x: number, y: number, fx: Fx, d: Doc, opts: Required<Geom
     // wide word can otherwise wrap past a full turn and fold back over itself.
     const sweep = Math.min(Math.max(totalWidth / radius, 0), Math.PI);
     const theta = ((p.start ?? -90) * Math.PI / 180) + u * sweep * direction;
-    const radial = radius - direction * y;
+    // Compress deep inward strokes smoothly so distinct points never fold
+    // through the center. Preserve the baseline and shallow offsets.
+    const inset = direction * y;
+    const knee = radius * 0.25;
+    const room = radius * 0.35;
+    const radial = inset > knee
+      ? radius - knee - room * (inset - knee) / (room + inset - knee)
+      : radius - inset;
     return {
       p: { x: cx + radial * Math.cos(theta), y: cy + radial * Math.sin(theta) },
       // The lower arc runs counterclockwise as x advances; its glyph baseline
@@ -151,9 +158,8 @@ export function outlinePlacement(shape: Shape, run: Run, d: Doc, script: 'en' | 
   const scaleX = clamp(run.width / 100, 0.35, 2.5);
   const width = Math.max(1, shape.width * scaleX);
   return { width, paths: shape.glyphs.map(g => {
-    // HarfBuzz returns RTL glyphs in visual order with positive advances.
-    // Anchor each glyph from the right edge while retaining that shaped order.
-    const x = (script === 'ar' ? shape.width - g.x - g.advance : g.x) * scaleX;
+    // HarfBuzz already positions RTL glyphs and zero-advance marks visually.
+    const x = g.x * scaleX;
     return { ...g, x, advance: g.advance * scaleX,
       d: transformOutline(g.path, { x, y: g.y + run.baseline }, d.fx, d, width, { ...opts, scaleX }),
   }; }) };

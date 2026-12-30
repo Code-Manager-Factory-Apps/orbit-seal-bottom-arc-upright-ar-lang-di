@@ -8,6 +8,7 @@ export type RoutePath = '/en' | '/ar' | '/mix' | '/lab';
 
 interface NavState {
   scrollY?: number;
+  documentHeight?: number;
   selectedLesson?: string;
   returnRoute?: RoutePath;
 }
@@ -36,6 +37,7 @@ export function App() {
   const [selectedLesson, setSelectedLesson] = useState<string>(() => readHistoryState().selectedLesson ?? '');
   const [studioMode, setStudioMode] = useState<Mode>('en');
   const [returnRoute, setReturnRoute] = useState<RoutePath | null>(() => readHistoryState().returnRoute ?? null);
+  const [restoredDocumentHeight, setRestoredDocumentHeight] = useState(0);
   const restoringRef = useRef<NavState | null>(null);
 
   // Keep the browser document language in sync with the rendered route before paint.
@@ -62,9 +64,14 @@ export function App() {
   // Restore scroll position and lesson selection after route renders.
   const restoreView = useCallback((state: NavState) => {
     setSelectedLesson(state.selectedLesson ?? '');
-    requestAnimationFrame(() => {
+    setRestoredDocumentHeight(state.documentHeight ?? 0);
+    const restoreScroll = () => {
       if (typeof state.scrollY === 'number') {
-        window.scrollTo({ top: state.scrollY, behavior: 'auto' });
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        // Resource proofs can finish measuring after the route mounts. Avoid a clamped
+        // early restore by retrying as the document grows, until the saved position fits.
+        if (maxScroll + 1 < state.scrollY) return false;
+        window.scrollTo({ top: state.scrollY, behavior: 'instant' });
       }
       if (state.selectedLesson) {
         const card = document.querySelector<HTMLElement>(`[data-lesson="${CSS.escape(state.selectedLesson)}"]`);
@@ -73,7 +80,40 @@ export function App() {
           trigger.focus({ preventScroll: true });
         }
       }
-    });
+      return true;
+    };
+
+    let frame = 0;
+    let observer: ResizeObserver | undefined;
+    let timeout = 0;
+    let settleTimer = 0;
+    let restored = false;
+    const attempt = () => {
+      restored = restoreScroll();
+      if (!restored) frame = window.requestAnimationFrame(attempt);
+    };
+    frame = window.requestAnimationFrame(attempt);
+    if ('ResizeObserver' in window) {
+      observer = new ResizeObserver(() => {
+        // Content and font metrics can still shift after an initial successful restore.
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => observer?.disconnect(), 500);
+        window.cancelAnimationFrame(frame);
+        frame = window.requestAnimationFrame(() => {
+          restoreScroll();
+          restored = true;
+        });
+      });
+      observer.observe(document.documentElement);
+      observer.observe(document.body);
+    }
+    // Keep restoration bounded if a route never reaches its previous height.
+    timeout = window.setTimeout(() => {
+      observer?.disconnect();
+      window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(frame);
+      if (!restored) window.scrollTo({ top: state.scrollY ?? 0, behavior: 'instant' });
+    }, 2500);
   }, []);
 
   useEffect(() => {
@@ -108,7 +148,12 @@ export function App() {
     // Persist current scroll & selection in the current history entry before leaving.
     const currentState = readHistoryState();
     window.history.replaceState(
-      { ...currentState, scrollY: window.scrollY, selectedLesson: selectedLesson || currentState.selectedLesson },
+      {
+        ...currentState,
+        scrollY: window.scrollY,
+        documentHeight: document.documentElement.scrollHeight,
+        selectedLesson: selectedLesson || currentState.selectedLesson,
+      },
       '',
       window.location.pathname,
     );
@@ -116,6 +161,7 @@ export function App() {
     window.history.pushState({ scrollY: 0, selectedLesson: '' }, '', nextPath);
     setRoute(nextPath);
     setReturnRoute(null);
+    setRestoredDocumentHeight(0);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [route, selectedLesson]);
 
@@ -123,7 +169,7 @@ export function App() {
     const lessonId = preset.doc.lesson || '';
     const currentState = readHistoryState();
     window.history.replaceState(
-      { ...currentState, scrollY: window.scrollY, selectedLesson: lessonId },
+      { ...currentState, scrollY: window.scrollY, documentHeight: document.documentElement.scrollHeight, selectedLesson: lessonId },
       '',
       window.location.pathname,
     );
@@ -138,6 +184,7 @@ export function App() {
     setPendingPreset(preset);
     setStudioMode(preset.doc.mode);
     setReturnRoute(nextReturn);
+    setRestoredDocumentHeight(0);
     setRoute('/lab');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [route]);
@@ -149,7 +196,12 @@ export function App() {
   }, [returnRoute]);
 
   return (
-    <div className="app-shell" data-route={route} data-selected-lesson={selectedLesson || undefined}>
+    <div
+      className="app-shell"
+      data-route={route}
+      data-selected-lesson={selectedLesson || undefined}
+      style={restoredDocumentHeight ? { minHeight: restoredDocumentHeight } : undefined}
+    >
       <a className="sr-only skip-link" href="#page">
         {isArabicPage ? 'انتقلي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>

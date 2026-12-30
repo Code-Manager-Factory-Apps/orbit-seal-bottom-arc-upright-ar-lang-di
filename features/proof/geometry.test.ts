@@ -30,8 +30,11 @@ describe('continuous outline geometry', () => {
 
   it('keeps lower outlines upright, centered left-to-right, and inward at both radii', () => {
     const d = seed('en').a; d.fx = 'seal';
-    for (const radius of [55, 75]) {
+    for (const radius of [35, 55, 75]) {
       const lower = { ...d, p: { ...d.p, topRadius: radius, start: 90, bend: -1 } };
+      const tall = flattenPath(transformOutline('M0 0L0 -76L0 -90Z', { x: 50, y: 0 }, 'seal', lower, 100))[0];
+      expect(tall[2].y).toBeGreaterThan(180 + radius * 0.39);
+      expect(tall[2].y).toBeLessThan(tall[1].y);
       const left = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 10, y: 0 }, 'seal', lower, 100))[0];
       const center = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 50, y: 0 }, 'seal', lower, 100))[0];
       const right = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 90, y: 0 }, 'seal', lower, 100))[0];

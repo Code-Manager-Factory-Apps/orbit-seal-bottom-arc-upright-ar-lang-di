@@ -37,7 +37,7 @@ const STATUS_MAP = statusLedger as Record<string, StatusEntry>;
 
 const EFFECTS_KEYS = new Set([
   'fx', 'angle', 'radius', 'start', 'bend', 'topRadius', 'bottomRadius',
-  'pairs', 'amplitude', 'wavelength', 'phase', 'perspective', 'cylinderRadius',
+  'amplitude', 'wavelength', 'phase', 'perspective', 'cylinderRadius',
   'cylinderRotation', 'depth', 'depthAngle', 'light', 'offsetX', 'offsetY',
   'opacity', 'duration', 'hold', 'lineGap', 'view', 'scrub',
 ]);
@@ -342,11 +342,14 @@ export function Studio({ preset, onConsumePreset, onModeChange, returnRoute, onB
       }
       const container = document.getElementById(id);
       if (!container) return;
-      const focusable = container.matches('textarea, input, select, button, [tabindex]')
-        ? container
-        : container.querySelector<HTMLElement>('textarea, input, select, button, [tabindex]:not([tabindex="-1"])');
-      const target = focusable ?? container;
-      target.focus({ preventScroll: true });
+      const controls = 'textarea:enabled, input:enabled, select:enabled, button:enabled:not(.ctl-reset), [tabindex="0"]';
+      const target = container.querySelector<HTMLElement>('[data-focus-primary="true"]:enabled')
+        ?? (container.matches(controls) ? container : container.querySelector<HTMLElement>(controls));
+      if (!target && container.getAttribute('aria-busy') === 'true') {
+        requestAnimationFrame(attemptFocus);
+        return;
+      }
+      target?.focus();
     };
 
     requestAnimationFrame(() => {
@@ -1095,7 +1098,6 @@ export function Studio({ preset, onConsumePreset, onModeChange, returnRoute, onB
           type="button"
           className={`studio-btn ${drawer === 'inspector' ? 'active' : ''}`}
           onClick={(e) => {
-            setInspectorCollapsed(false);
             setInspectorCollapsed(false);
             openDrawer('inspector', e.currentTarget);
           }}

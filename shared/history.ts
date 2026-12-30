@@ -37,9 +37,12 @@ export function useProject(mode: Mode) {
 
   const commit = useCallback((make: (current: Pair) => Pair) => {
     setHistory(current => {
-      const next = clone(make(current.pair));
+      const updated = make(current.pair);
+      const next = clone(updated);
+      // Edits share an immutable pinned A. Pin, swap and reset start a new comparison.
+      if (updated.a === current.pair.a) next.a = current.pair.a;
       if (JSON.stringify(next) === JSON.stringify(current.pair)) return current;
-      return { pair: next, past: [...current.past, clone(current.pair)].slice(-HISTORY_LIMIT), future: [] };
+      return { pair: next, past: [...current.past, current.pair].slice(-HISTORY_LIMIT), future: [] };
     });
   }, []);
 
@@ -51,15 +54,22 @@ export function useProject(mode: Mode) {
   const act = useCallback((op: 'pin' | 'swap' | 'undo' | 'redo' | 'reset' | 'fail') => {
     if (op === 'undo') {
       setHistory(current => current.past.length ? {
-        pair: current.past[current.past.length - 1], past: current.past.slice(0, -1), future: [clone(current.pair), ...current.future],
+        pair: current.past[current.past.length - 1], past: current.past.slice(0, -1), future: [current.pair, ...current.future],
       } : current);
     } else if (op === 'redo') {
       setHistory(current => current.future.length ? {
-        pair: current.future[0], past: [...current.past, clone(current.pair)].slice(-HISTORY_LIMIT), future: current.future.slice(1),
+        pair: current.future[0], past: [...current.past, current.pair].slice(-HISTORY_LIMIT), future: current.future.slice(1),
       } : current);
     } else if (op === 'pin') commit(current => ({ ...current, a: clone(current.b), failure: undefined }));
     else if (op === 'swap') commit(current => ({ ...current, a: current.b, b: current.a, failure: undefined }));
-    else if (op === 'fail') commit(current => current.failure ? current : ({ ...current, failure: clone(current.b) }));
+    else if (op === 'fail') {
+      setHistory(current => {
+        if (current.pair.failure) return current;
+        const failure = clone(current.pair.b);
+        const mark = (pair: Pair) => pair.a === current.pair.a ? { ...pair, failure } : pair;
+        return { pair: mark(current.pair), past: current.past.map(mark), future: current.future.map(mark) };
+      });
+    }
     else commit(() => seed(mode));
   }, [commit, mode]);
   const critique = useCallback((value: string) => commit(current => ({ ...current, critique: value })), [commit]);

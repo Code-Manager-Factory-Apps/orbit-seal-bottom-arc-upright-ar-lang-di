@@ -135,9 +135,8 @@ test('Arabic shaping clusters, marks, joins, and coverage are unchanged by arc p
   assert.equal(placed.paths.length, before.glyphs.length);
   assert.ok(placed.paths.every((g) => g.d.length > 0), 'all joined letters and marks should survive projection');
   assert.ok(before.glyphs.length > 4, 'the marked word retains its vowel mark glyphs');
-  const visualXs = placed.paths.map((g) => g.x);
-  assert.ok(visualXs.every((x, i) => i === 0 || x <= visualXs[i - 1]),
-    'HarfBuzz RTL visual order should occupy right-to-left pen positions on the arc');
+  assert.deepEqual(placed.paths.map(g => g.x), before.glyphs.map(g => g.x),
+    'retain HarfBuzz positions including offsets for zero-advance marks');
 });
 
 test('Required Arabic ligatures stay intact while optional Latin ligatures toggle', async () => {
