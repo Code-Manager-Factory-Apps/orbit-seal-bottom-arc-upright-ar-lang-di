@@ -53,11 +53,35 @@ export interface Editor {
 /** Treatment parameters are numeric so controls, history and project files share one exact representation. */
 export const defaults: Map = {
   angle: 0, radius: 110, start: -90, amplitude: 18, wavelength: 160, phase: 0,
-  topRadius: 110, bottomRadius: 110, bend: 1, perspective: 0.18, cylinderRadius: 110,
+  topRadius: 110, bottomRadius: 110, topStart: -90, bottomStart: 90,
+  topDirection: 1, bottomDirection: -1, arBottom: 0, linkRadii: 1,
+  bend: 1, perspective: 0.18, cylinderRadius: 110,
   cylinderRotation: 0, depth: 12, depthAngle: 45, light: 315, opacity: 0.65,
   offsetX: 8, offsetY: 8, duration: 1800, hold: 500, zoom: 1, gridSnap: 10,
   handle1: 0, handle2: 0, layer: 0, startAmplitude: 0, startPhase: 0, easing: 1, lineGap: 1.4, magnification: 1, view: 1,
 };
+
+/**
+ * Reads whether top and bottom seal radii are linked.
+ * Uses persisted `linkRadii` when present, and falls back to radius equality for legacy docs.
+ */
+export function isLinkedRadii(p: Map): boolean {
+  if (p.linkRadii !== undefined && Number.isFinite(p.linkRadii)) {
+    return p.linkRadii !== 0;
+  }
+  const top = p.topRadius ?? defaults.topRadius;
+  const bottom = p.bottomRadius ?? defaults.bottomRadius;
+  return top === bottom;
+}
+
+/**
+ * Reads a numeric treatment parameter with fallback to `defaults` (and legacy link inference).
+ */
+export function readParam(p: Map, key: keyof typeof defaults): number {
+  if (key === 'linkRadii') return isLinkedRadii(p) ? 1 : 0;
+  const val = p[key];
+  return val !== undefined && Number.isFinite(val) ? val : defaults[key];
+}
 
 const run = (text: string, font: string, size: number, weight: number): Run => ({
   text, font, size, weight, width: 100, leading: 1.25, baseline: 0, tracking: 0,
