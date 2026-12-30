@@ -55,10 +55,18 @@ function baselinePoint(x: number, y: number, fx: Fx, d: Doc, opts: Required<Geom
   const p = d.p, cx = opts.centerX, cy = opts.centerY, u = (x - totalWidth / 2) / Math.max(1, totalWidth);
   if (fx === 'arc' || fx === 'seal') {
     const radius = Math.max(24, Math.abs((fx === 'seal' ? p.topRadius : p.radius) || 110));
-    const theta = ((p.start ?? -90) + u * (totalWidth / radius) * 180 / Math.PI * (p.bend ?? 1)) * Math.PI / 180;
-    const r = radius;
-    const normal = (p.bend < 0 ? y : -y);
-    return { p: { x: cx + (r + normal) * Math.cos(theta), y: cy + (r + normal) * Math.sin(theta) }, angle: theta + Math.PI / 2 };
+    const direction = p.bend ?? 1;
+    // Keep every point on the same short, centered sweep. At small radii a
+    // wide word can otherwise wrap past a full turn and fold back over itself.
+    const sweep = Math.min(Math.max(totalWidth / radius, 0), Math.PI);
+    const theta = ((p.start ?? -90) * Math.PI / 180) + u * sweep * direction;
+    const radial = radius - direction * y;
+    return {
+      p: { x: cx + radial * Math.cos(theta), y: cy + radial * Math.sin(theta) },
+      // The lower arc runs counterclockwise as x advances; its glyph baseline
+      // follows that tangent so the outlines remain upright.
+      angle: theta + direction * Math.PI / 2,
+    };
   }
   if (fx === 'wave' || fx === 'motion') {
     const amp = clamp(p.amplitude || 0, -90, 90), wave = Math.max(8, Math.abs(p.wavelength || 160)), phase = (p.phase || 0) * Math.PI / 180;
@@ -143,7 +151,9 @@ export function outlinePlacement(shape: Shape, run: Run, d: Doc, script: 'en' | 
   const scaleX = clamp(run.width / 100, 0.35, 2.5);
   const width = Math.max(1, shape.width * scaleX);
   return { width, paths: shape.glyphs.map(g => {
-    const x = g.x * scaleX;
+    // HarfBuzz returns RTL glyphs in visual order with positive advances.
+    // Anchor each glyph from the right edge while retaining that shaped order.
+    const x = (script === 'ar' ? shape.width - g.x - g.advance : g.x) * scaleX;
     return { ...g, x, advance: g.advance * scaleX,
       d: transformOutline(g.path, { x, y: g.y + run.baseline }, d.fx, d, width, { ...opts, scaleX }),
   }; }) };

@@ -28,6 +28,33 @@ describe('continuous outline geometry', () => {
     expect(Math.abs(90 - 90)).toBe(0);
   });
 
+  it('keeps lower outlines upright, centered left-to-right, and inward at both radii', () => {
+    const d = seed('en').a; d.fx = 'seal';
+    for (const radius of [55, 75]) {
+      const lower = { ...d, p: { ...d.p, topRadius: radius, start: 90, bend: -1 } };
+      const left = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 10, y: 0 }, 'seal', lower, 100))[0];
+      const center = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 50, y: 0 }, 'seal', lower, 100))[0];
+      const right = flattenPath(transformOutline('M0 0L0 -12L8 -12Z', { x: 90, y: 0 }, 'seal', lower, 100))[0];
+      expect(left[0].x).toBeLessThan(right[0].x);
+      expect(center[1].y).toBeLessThan(center[0].y); // ascender points toward seal center
+      expect(Math.abs(center[0].y - (180 + radius))).toBeLessThan(0.01); // baseline sits on radius
+    }
+  });
+
+  it('uses independent arc start and direction values while leaving the top mapping stable', () => {
+    const d = seed('mix').a; d.fx = 'seal';
+    const top = transformOutline('M0 0L5 -12Z', { x: 50, y: 0 }, 'seal',
+      { ...d, p: { ...d.p, topRadius: 55, start: -90, bend: 1 } }, 100);
+    const topWithBottomChanged = transformOutline('M0 0L5 -12Z', { x: 50, y: 0 }, 'seal',
+      { ...d, p: { ...d.p, topRadius: 55, start: -90, bend: 1, bottomStart: 120, bottomDirection: 1, bottomRadius: 75 } }, 100);
+    const bottomA = transformOutline('M0 0L5 -12Z', { x: 50, y: 0 }, 'seal',
+      { ...d, p: { ...d.p, topRadius: 55, start: 80, bend: -1 } }, 100);
+    const bottomB = transformOutline('M0 0L5 -12Z', { x: 50, y: 0 }, 'seal',
+      { ...d, p: { ...d.p, topRadius: 75, start: 110, bend: 1 } }, 100);
+    expect(topWithBottomChanged).toBe(top);
+    expect(bottomA).not.toBe(bottomB);
+  });
+
   it('keeps glyph advances and shape width fixed while changing a projection', () => {
     const d = seed('en').a; d.fx = 'arc';
     const shape: Shape = { width: 90, tags: [], warnings: [], glyphs: [
