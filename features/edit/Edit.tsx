@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   defaults,
+  isLinkedRadii,
+  readParam,
   type Doc,
   type Editor,
   type Fx,
@@ -182,6 +184,17 @@ const COPY = {
     linkRadii: 'Link top & bottom radii',
     topRadius: 'Top arc radius',
     bottomRadius: 'Bottom arc radius',
+    topStart: 'Top start angle',
+    bottomStart: 'Bottom start angle',
+    topDirection: 'Top arc direction',
+    bottomDirection: 'Bottom arc direction',
+    clockwise: 'Clockwise',
+    counterclockwise: 'Counterclockwise',
+    arBottom: 'Arabic arc position',
+    arTopEnBottom: 'Arabic top · English bottom',
+    arBottomEnTop: 'Arabic bottom · English top',
+    arcTop: 'Top arc',
+    arcBottom: 'Bottom arc',
     startAngle: 'Start angle',
     bend: 'Bend direction / curve',
     amplitude: 'Amplitude',
@@ -260,6 +273,17 @@ const COPY = {
     linkRadii: 'ربط القوسين العلوي والسفلي',
     topRadius: 'نصف قطر القوس العلوي',
     bottomRadius: 'نصف قطر القوس السفلي',
+    topStart: 'زاوية بداية القوس العلوي',
+    bottomStart: 'زاوية بداية القوس السفلي',
+    topDirection: 'اتجاه القوس العلوي',
+    bottomDirection: 'اتجاه القوس السفلي',
+    clockwise: 'مع عقارب الساعة',
+    counterclockwise: 'عكس عقارب الساعة',
+    arBottom: 'موضع النص العربي',
+    arTopEnBottom: 'العربية أعلى · الإنجليزية أسفل',
+    arBottomEnTop: 'العربية أسفل · الإنجليزية أعلى',
+    arcTop: 'القوس العلوي',
+    arcBottom: 'القوس السفلي',
     startAngle: 'زاوية البداية',
     bend: 'اتجاه الانحناء',
     amplitude: 'السعة',
@@ -331,6 +355,7 @@ function NumControl({
       <div className="ctl-pair">
         <input
           type="range"
+          data-focus-primary="true"
           min={min}
           max={max}
           step={step}
@@ -617,6 +642,7 @@ export function Edit({ d, set, script, setScript }: EditProps) {
             </div>
             <textarea
               id="ctl-inline-input"
+              data-focus-primary="true"
               rows={2}
               dir="auto"
               value={d.inline}
@@ -656,10 +682,11 @@ export function Edit({ d, set, script, setScript }: EditProps) {
               </button>
             </div>
             <div className="ctl-seg ctl-seg--grid">
-              {(['en', 'ar', 'stack', 'side'] as const).map((lay) => (
+              {(['en', 'ar', 'stack', 'side'] as const).map((lay, idx) => (
                 <button
                   key={lay}
                   type="button"
+                  data-focus-primary={idx === 0 ? 'true' : undefined}
                   aria-pressed={d.layout === lay}
                   className={d.layout === lay ? 'is-active' : ''}
                   onClick={() => set({ layout: lay })}
@@ -740,6 +767,7 @@ export function Edit({ d, set, script, setScript }: EditProps) {
         </div>
         <select
           id="ctl-font-select"
+          data-focus-primary="true"
           value={run.font}
           onChange={(e) => patchRun(activeScript, { font: e.target.value })}
         >
@@ -860,10 +888,11 @@ export function Edit({ d, set, script, setScript }: EditProps) {
           </button>
         </div>
         <div className="ctl-seg">
-          {(['start', 'center', 'end'] as const).map((al) => (
+          {(['start', 'center', 'end'] as const).map((al, idx) => (
             <button
               key={al}
               type="button"
+              data-focus-primary={idx === 0 ? 'true' : undefined}
               aria-pressed={d.align === al}
               className={d.align === al ? 'is-active' : ''}
               onClick={() => set({ align: al })}
@@ -1141,15 +1170,13 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
   const uiLang: 'en' | 'ar' = d.mode === 'ar' ? 'ar' : 'en';
   const t = COPY[uiLang];
   const isRtl = uiLang === 'ar';
-  const [linkedRadii, setLinkedRadii] = useState<boolean>(
-    () => (d.p.topRadius ?? defaults.topRadius) === (d.p.bottomRadius ?? defaults.bottomRadius),
-  );
+  const linkedRadii = isLinkedRadii(d.p);
 
   const patchP = (patch: Record<string, number>) => {
     set({ p: { ...d.p, ...patch } });
   };
 
-  const param = (key: keyof typeof defaults) => d.p[key] ?? defaults[key];
+  const param = (key: keyof typeof defaults) => readParam(d.p, key);
 
   return (
     <div className="effects-panel" lang={uiLang} dir={isRtl ? 'rtl' : 'ltr'}>
@@ -1243,6 +1270,7 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
               <div className="ctl-seg">
                 <button
                   type="button"
+                  data-focus-primary="true"
                   aria-pressed={param('view') === 0}
                   className={param('view') === 0 ? 'is-active' : ''}
                   onClick={() => patchP({ view: 0 })}
@@ -1306,21 +1334,25 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
 
         {d.fx === 'seal' ? (
           <>
-            <label className="ctl-check">
-              <input
-                type="checkbox"
-                checked={linkedRadii}
-                onChange={(e) => {
-                  const nextLinked = e.target.checked;
-                  setLinkedRadii(nextLinked);
-                  if (nextLinked) {
-                    const r = param('radius');
-                    patchP({ radius: r, topRadius: r, bottomRadius: r });
-                  }
-                }}
-              />
-              <span>{t.linkRadii}</span>
-            </label>
+            <div className="field ctl-block" id="ctl-linkRadii">
+              <label className="ctl-check">
+                <input
+                  type="checkbox"
+                  data-focus-primary="true"
+                  checked={linkedRadii}
+                  onChange={(e) => {
+                    const nextLinked = e.target.checked;
+                    if (nextLinked) {
+                      const r = param('radius');
+                      patchP({ linkRadii: 1, radius: r, topRadius: r, bottomRadius: r });
+                    } else {
+                      patchP({ linkRadii: 0 });
+                    }
+                  }}
+                />
+                <span>{t.linkRadii}</span>
+              </label>
+            </div>
             <NumControl
               id="ctl-radius"
               label={t.radius}
@@ -1359,7 +1391,15 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
                   ? patchP({ radius: topRadius, topRadius, bottomRadius: topRadius })
                   : patchP({ topRadius })
               }
-              onReset={() => patchP({ topRadius: defaults.topRadius })}
+              onReset={() =>
+                linkedRadii
+                  ? patchP({
+                      radius: defaults.radius,
+                      topRadius: defaults.topRadius,
+                      bottomRadius: defaults.bottomRadius,
+                    })
+                  : patchP({ topRadius: defaults.topRadius })
+              }
             />
             <NumControl
               id="ctl-bottomRadius"
@@ -1375,8 +1415,140 @@ export function Effects({ d, set, clock, tick, preview }: EditProps) {
                   ? patchP({ radius: bottomRadius, topRadius: bottomRadius, bottomRadius })
                   : patchP({ bottomRadius })
               }
-              onReset={() => patchP({ bottomRadius: defaults.bottomRadius })}
+              onReset={() =>
+                linkedRadii
+                  ? patchP({
+                      radius: defaults.radius,
+                      topRadius: defaults.topRadius,
+                      bottomRadius: defaults.bottomRadius,
+                    })
+                  : patchP({ bottomRadius: defaults.bottomRadius })
+              }
             />
+            <NumControl
+              id="ctl-topStart"
+              label={t.topStart}
+              value={param('topStart')}
+              min={-180}
+              max={180}
+              step={1}
+              unit="°"
+              defaultValue={defaults.topStart}
+              resetLabel={t.reset}
+              onChange={(topStart) => patchP({ topStart })}
+              onReset={() => patchP({ topStart: defaults.topStart })}
+            />
+            <div className="field ctl-block" id="ctl-topDirection">
+              <div className="ctl-head">
+                <span className="ctl-label">{t.topDirection}</span>
+                <button
+                  type="button"
+                  className="ctl-reset"
+                  aria-label={`${t.reset} ${t.topDirection}`}
+                  onClick={() => patchP({ topDirection: defaults.topDirection })}
+                >
+                  {t.reset}
+                </button>
+              </div>
+              <div className="ctl-seg" role="group" aria-label={t.topDirection}>
+                <button
+                  type="button"
+                  data-focus-primary="true"
+                  aria-pressed={param('topDirection') >= 0}
+                  className={param('topDirection') >= 0 ? 'is-active' : ''}
+                  onClick={() => patchP({ topDirection: 1 })}
+                >
+                  {t.clockwise}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={param('topDirection') < 0}
+                  className={param('topDirection') < 0 ? 'is-active' : ''}
+                  onClick={() => patchP({ topDirection: -1 })}
+                >
+                  {t.counterclockwise}
+                </button>
+              </div>
+            </div>
+            <NumControl
+              id="ctl-bottomStart"
+              label={t.bottomStart}
+              value={param('bottomStart')}
+              min={-180}
+              max={180}
+              step={1}
+              unit="°"
+              defaultValue={defaults.bottomStart}
+              resetLabel={t.reset}
+              onChange={(bottomStart) => patchP({ bottomStart })}
+              onReset={() => patchP({ bottomStart: defaults.bottomStart })}
+            />
+            <div className="field ctl-block" id="ctl-bottomDirection">
+              <div className="ctl-head">
+                <span className="ctl-label">{t.bottomDirection}</span>
+                <button
+                  type="button"
+                  className="ctl-reset"
+                  aria-label={`${t.reset} ${t.bottomDirection}`}
+                  onClick={() => patchP({ bottomDirection: defaults.bottomDirection })}
+                >
+                  {t.reset}
+                </button>
+              </div>
+              <div className="ctl-seg" role="group" aria-label={t.bottomDirection}>
+                <button
+                  type="button"
+                  data-focus-primary="true"
+                  aria-pressed={param('bottomDirection') >= 0}
+                  className={param('bottomDirection') >= 0 ? 'is-active' : ''}
+                  onClick={() => patchP({ bottomDirection: 1 })}
+                >
+                  {t.clockwise}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={param('bottomDirection') < 0}
+                  className={param('bottomDirection') < 0 ? 'is-active' : ''}
+                  onClick={() => patchP({ bottomDirection: -1 })}
+                >
+                  {t.counterclockwise}
+                </button>
+              </div>
+            </div>
+            {d.mode === 'mix' || d.mode === 'ar' ? (
+              <div className="field ctl-block" id="ctl-arBottom">
+                <div className="ctl-head">
+                  <span className="ctl-label">{t.arBottom}</span>
+                  <button
+                    type="button"
+                    className="ctl-reset"
+                    aria-label={`${t.reset} ${t.arBottom}`}
+                    onClick={() => patchP({ arBottom: defaults.arBottom })}
+                  >
+                    {t.reset}
+                  </button>
+                </div>
+                <div className="ctl-seg" role="group" aria-label={t.arBottom}>
+                  <button
+                    type="button"
+                    data-focus-primary="true"
+                    aria-pressed={param('arBottom') === 0}
+                    className={param('arBottom') === 0 ? 'is-active' : ''}
+                    onClick={() => patchP({ arBottom: 0 })}
+                  >
+                    {d.mode === 'mix' ? t.arTopEnBottom : t.arcTop}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={param('arBottom') !== 0}
+                    className={param('arBottom') !== 0 ? 'is-active' : ''}
+                    onClick={() => patchP({ arBottom: 1 })}
+                  >
+                    {d.mode === 'mix' ? t.arBottomEnTop : t.arcBottom}
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </>
         ) : null}
 
