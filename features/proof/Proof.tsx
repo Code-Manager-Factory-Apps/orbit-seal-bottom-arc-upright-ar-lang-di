@@ -16,7 +16,8 @@ function shapeLines(run: Run, script: 'en' | 'ar', stacked: boolean) {
 
 function specimen(script: 'en' | 'ar', lines: Lines, doc: Doc, highlight?: string) {
   const run = doc[script], p = doc.p;
-  const seal = doc.fx === 'seal', lower = seal && script === 'en';
+  const seal = doc.fx === 'seal';
+  const lower = seal && (script === 'ar' ? (p.arBottom ?? 0) === 1 : (p.arBottom ?? 0) === 0);
   const mixed = doc.mode === 'mix' && !!doc.en.text && !!doc.ar.text && !seal;
   const stacked = doc.fx === 'vertical' && !p.view;
   const rotated = doc.fx === 'vertical' && !stacked;
@@ -31,7 +32,12 @@ function specimen(script: 'en' | 'ar', lines: Lines, doc: Doc, highlight?: strin
   const cx = 240 + (side ? sign * 114 : 0);
   const cy = 180 + (mixed && !side ? sign * (height * .68 + gap * (lines.length - 1) / 2) * fit : 0);
   const alignment = (doc.align === 'center' ? 0 : doc.align === 'start' ? -1 : 1) * (script === 'ar' ? -1 : 1);
-  const projected: Doc = seal ? { ...doc, p: { ...p, topRadius: lower ? p.bottomRadius : p.topRadius, start: lower ? 90 : -90, bend: lower ? -1 : 1 } }
+  const projected: Doc = seal ? { ...doc, p: {
+    ...p,
+    topRadius: lower ? (p.bottomRadius ?? p.topRadius ?? p.radius) : (p.topRadius ?? p.radius),
+    start: lower ? (p.bottomStart ?? 90) : (p.topStart ?? p.start ?? -90),
+    bend: lower ? (p.bottomDirection ?? -1) : (p.topDirection ?? p.bend ?? 1),
+  } }
     : stacked ? { ...doc, fx: 'straight' } : doc;
   const paths = lines.map((data, i) => {
     const total = data.width * run.width / 100;
@@ -50,7 +56,7 @@ function specimen(script: 'en' | 'ar', lines: Lines, doc: Doc, highlight?: strin
   const a = p.depthAngle * Math.PI / 180;
   const shade = .5 + .32 * Math.cos(a - p.light * Math.PI / 180);
   const copy = doc.fx === 'overlap' && <g className="proof-ghost" fill="#283dd5" opacity={p.opacity} transform={`translate(${p.offsetX} ${p.offsetY})`}>{paths}</g>;
-  return <g className={`proof-run proof-${script}`} lang={script} direction={script === 'ar' ? 'rtl' : 'ltr'} aria-label={run.text}
+  return <g className={`proof-run proof-${script}`} data-arc={seal ? (lower ? 'bottom' : 'top') : undefined} lang={script} direction={script === 'ar' ? 'rtl' : 'ltr'} aria-label={run.text}
     transform={`translate(${cx} ${cy}) scale(${fit}) translate(-240 -180)`}>
     <g className="proof-outline" fill={doc.ink} fillRule="evenodd">
       {doc.fx === 'extrusion' && <g fill="#283dd5" opacity={shade}>

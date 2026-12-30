@@ -6,6 +6,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Run } from './model';
 import { addLocal, families, shape } from './fonts';
+import { outlinePlacement } from '../features/proof/geometry';
+import { seed } from './model';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -93,6 +95,49 @@ test('Arabic marked words produce real Y-down SVG paths, RTL clusters, and mark 
   const tracked = await shape(makeRun({ text: 'مِلْح', font: 'Amiri', size: 64, tracking: 8 }), 'ar');
   assert.equal(tracked.width, base.width);
   assert.ok(tracked.warnings.some((w) => /tracking/i.test(w)));
+});
+
+test('real WAVE stays left-to-right and upright on the lower seal arc', async () => {
+  const run = makeRun({ text: 'WAVE', font: 'Bodoni Moda', size: 64 });
+  const shaped = await shape(run, 'en');
+  const doc = seed('en').a;
+  doc.fx = 'seal';
+  const placed = outlinePlacement(shaped, run, {
+    ...doc,
+    p: { ...doc.p, topRadius: 55, start: 90, bend: -1 },
+  }, 'en', { centerX: 240, centerY: 180 });
+
+  assert.equal(placed.paths.length, shaped.glyphs.length);
+  assert.deepEqual(placed.paths.map((g) => g.cluster), shaped.glyphs.map((g) => g.cluster));
+  const baselineXs = placed.paths.map((g) => {
+    const match = g.d.match(/^M(-?[\d.]+),(-?[\d.]+)/);
+    assert.ok(match, 'each shaped WAVE glyph should retain its outline');
+    return Number(match[1]);
+  });
+  assert.ok(baselineXs.every((x, i) => i === 0 || x >= baselineXs[i - 1]), 'visual glyphs should advance left-to-right');
+  assert.ok(placed.paths[0].d.length > 20, 'the lower projection should retain the A/W outline, not replace the glyph');
+});
+
+test('Arabic shaping clusters, marks, joins, and coverage are unchanged by arc projection', async () => {
+  const run = makeRun({ text: 'مِلْح', font: 'Amiri', size: 64 });
+  const before = await shape(run, 'ar');
+  const doc = seed('ar').a;
+  doc.fx = 'seal';
+  const placed = outlinePlacement(before, run, {
+    ...doc,
+    p: { ...doc.p, topRadius: 55, start: 90, bend: -1 },
+  }, 'ar');
+  const after = await shape(run, 'ar');
+
+  assert.deepEqual(after.glyphs.map((g) => [g.id, g.cluster, g.x, g.y, g.advance]),
+    before.glyphs.map((g) => [g.id, g.cluster, g.x, g.y, g.advance]));
+  assert.deepEqual(after.warnings, before.warnings);
+  assert.equal(placed.paths.length, before.glyphs.length);
+  assert.ok(placed.paths.every((g) => g.d.length > 0), 'all joined letters and marks should survive projection');
+  assert.ok(before.glyphs.length > 4, 'the marked word retains its vowel mark glyphs');
+  const visualXs = placed.paths.map((g) => g.x);
+  assert.ok(visualXs.every((x, i) => i === 0 || x <= visualXs[i - 1]),
+    'HarfBuzz RTL visual order should occupy right-to-left pen positions on the arc');
 });
 
 test('Required Arabic ligatures stay intact while optional Latin ligatures toggle', async () => {
