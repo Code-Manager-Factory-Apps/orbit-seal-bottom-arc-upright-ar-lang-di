@@ -1,0 +1,397 @@
+{
+  "provenance": {
+    "source": "google-fonts-github-metadata",
+    "apiKeyPresent": false,
+    "gap": "GOOGLE_FONTS_API_KEY not set in environment; used official google/fonts GitHub METADATA.pb and verified raw licensed TTF URLs.",
+    "checkedAt": "2026-12-30"
+  },
+  "families": [
+    {
+      "name": "Bodoni Moda",
+      "script": "en",
+      "style": "serif",
+      "designer": "Owen Earl",
+      "url": "https://fonts.google.com/specimen/Bodoni+Moda",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "opsz": [
+          6,
+          14,
+          96
+        ],
+        "wght": [
+          400,
+          400,
+          900
+        ]
+      },
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/bodonimoda/BodoniModa[opsz%2Cwght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "Inter",
+      "script": "en",
+      "style": "sans-serif",
+      "designer": "Rasmus Andersson",
+      "url": "https://fonts.google.com/specimen/Inter",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "opsz": [
+          14,
+          14,
+          32
+        ],
+        "wght": [
+          100,
+          400,
+          900
+        ]
+      },
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter[opsz%2Cwght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "Roboto Flex",
+      "script": "en",
+      "style": "sans-serif",
+      "designer": "Font Bureau, David Berlow, Santiago Orozco, Irene Vlachou, Ilya Ruderman, Yury Ostromentsky, Mikhail Strukov",
+      "url": "https://fonts.google.com/specimen/Roboto+Flex",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "GRAD": [
+          -200,
+          0,
+          150
+        ],
+        "XOPQ": [
+          27,
+          96,
+          175
+        ],
+        "XTRA": [
+          323,
+          468,
+          603
+        ],
+        "YOPQ": [
+          25,
+          79,
+          135
+        ],
+        "YTAS": [
+          649,
+          750,
+          854
+        ],
+        "YTDE": [
+          -305,
+          -203,
+          -98
+        ],
+        "YTFI": [
+          560,
+          738,
+          788
+        ],
+        "YTLC": [
+          416,
+          514,
+          570
+        ],
+        "YTUC": [
+          528,
+          712,
+          760
+        ],
+        "opsz": [
+          8,
+          14,
+          144
+        ],
+        "slnt": [
+          -10,
+          0,
+          0
+        ],
+        "wdth": [
+          25,
+          100,
+          151
+        ],
+        "wght": [
+          100,
+          400,
+          1000
+        ]
+      },
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex[GRAD%2Copsz%2Cslnt%2Cwdth%2Cwght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "Amiri",
+      "script": "ar",
+      "style": "naskh-serif",
+      "designer": "Khaled Hosny, Sebastian Kosch",
+      "url": "https://fonts.google.com/specimen/Amiri",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {},
+      "weights": [
+        400,
+        700
+      ],
+      "subsets": [
+        "arabic",
+        "latin",
+        "latin-ext"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Bold.ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "Noto Naskh Arabic",
+      "script": "ar",
+      "style": "naskh",
+      "designer": "Google",
+      "url": "https://fonts.google.com/noto/specimen/Noto+Naskh+Arabic",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "wght": [
+          400,
+          400,
+          700
+        ]
+      },
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "subsets": [
+        "arabic",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic[wght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "Noto Kufi Arabic",
+      "script": "ar",
+      "style": "kufi",
+      "designer": "Google",
+      "url": "https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "wght": [
+          100,
+          400,
+          900
+        ]
+      },
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "subsets": [
+        "arabic",
+        "latin",
+        "latin-ext",
+        "math",
+        "symbols"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/NotoKufiArabic[wght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "IBM Plex Sans",
+      "script": "en",
+      "style": "sans-serif",
+      "designer": "Mike Abbink, Bold Monday",
+      "url": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {
+        "wdth": [
+          75,
+          100,
+          100
+        ],
+        "wght": [
+          100,
+          400,
+          700
+        ]
+      },
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans[wdth%2Cwght].ttf"
+      ],
+      "primaryFileStatus": 200
+    },
+    {
+      "name": "IBM Plex Sans Arabic",
+      "script": "ar",
+      "style": "sans-serif",
+      "designer": "Mike Abbink, Bold Monday, Khajag Apelian, Wael Morcos",
+      "url": "https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic",
+      "license": "OFL-1.1",
+      "rights": {
+        "webEmbed": true,
+        "exportAllowed": true,
+        "oflVerifiedStatus": 200
+      },
+      "axes": {},
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "subsets": [
+        "arabic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext"
+      ],
+      "files": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Thin.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-ExtraLight.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Light.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf"
+      ],
+      "primaryFileStatus": 200
+    }
+  ]
+}
